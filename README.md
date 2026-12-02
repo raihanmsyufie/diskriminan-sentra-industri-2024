@@ -12,6 +12,7 @@ Notebook hasil: https://raihanmsyufie.github.io/diskriminan-sentra-industri-2024
 | `analisis_diskriminan_m5.py` | Isi notebook dalam bentuk script (format percent `# %%`) |
 | `analisis_diskriminan_m5.html` | Hasil eksekusi notebook |
 | `data_ibs_2024.csv` | Data IBS 38 provinsi (ribu rupiah dan orang) |
+| `provinsi_38.geojson` | Batas wilayah 38 provinsi untuk peta |
 | `index.html` | Halaman notebook dengan panel samping |
 
 ## Variabel
@@ -28,4 +29,4 @@ Data bersumber dari Badan Pusat Statistik, *Statistik Industri Manufaktur Indone
 
 ## Menjalankan ulang
 
-Taruh `analisis_diskriminan_m5.ipynb` dan `data_ibs_2024.csv` dalam satu folder, lalu jalankan semua sel di VS Code atau Jupyter. Paket yang belum terpasang (`scikit-learn`, `factor_analyzer`, dan lainnya) diinstal otomatis oleh sel pertama.
+Taruh `analisis_diskriminan_m5.ipynb`, `data_ibs_2024.csv`, dan `provinsi_38.geojson` dalam satu folder, lalu jalankan semua sel di VS Code atau Jupyter. Paket yang belum terpasang (`scikit-learn`, `factor_analyzer`, dan lainnya) diinstal otomatis oleh sel pertama.

@@ -411,9 +411,36 @@ salah = hasil[hasil["kelompok"] != hasil["Prediksi"]]
 display(salah.style.set_caption("Provinsi yang salah terklasifikasi pada data asli").format(precision=3).hide(axis="index"))
 
 # %% [markdown]
+# - Peta berikut mewarnai provinsi menurut kelompok aktual, dan provinsi yang salah terklasifikasi pada data asli diberi arsiran.
+# - Batas wilayah memakai GeoJSON 38 provinsi yang koordinatnya dibulatkan tiga desimal.
+
+# %%
+import json
+from matplotlib.collections import PolyCollection
+from matplotlib.patches import Patch
+geo = json.loads(Path("provinsi_38.geojson").read_text(encoding="utf-8"))
+status = ibs.set_index("provinsi")
+plt.rcParams["hatch.color"] = "black"
+fig, ax = plt.subplots(figsize=(10, 3.6))
+for fitur in geo["features"]:
+    nama = fitur["properties"]["provinsi"]
+    geom = fitur["geometry"]
+    poligon = geom["coordinates"] if geom["type"] == "MultiPolygon" else [geom["coordinates"]]
+    cincin = [p[0] for p in poligon]
+    salah = status.loc[nama, "prediksi"] != status.loc[nama, "y"]
+    ax.add_collection(PolyCollection(cincin, facecolor=warna[status.loc[nama, "kelompok"]], edgecolor="white", linewidth=0.4,
+                                     hatch="////" if salah else None, alpha=0.9))
+ax.autoscale(); ax.set_aspect("equal"); ax.axis("off")
+legenda = [Patch(facecolor=warna[k], label=k) for k in urutan] + [Patch(facecolor="white", edgecolor="black", hatch="////", label="Salah terklasifikasi")]
+ax.legend(handles=legenda, loc="lower left", fontsize=8, frameon=False, ncol=2)
+fig.tight_layout()
+plt.show()
+
+# %% [markdown]
 # - Pada data asli, 26 dari 38 provinsi terklasifikasi tepat (akurasi 68,421%, APER 31,579%).
 # - Validasi silang *leave-one-out* memberikan akurasi 65,789% (APER 34,211%), hanya turun satu provinsi dan hampir dua kali lipat ketepatan peluang proporsional 33,380%.
 # - Non-sentra paling mudah dikenali (11 dari 13 tepat). Sentra utama dan penyangga paling sering tertukar, misalnya Riau, Sumatera Selatan, dan Kalimantan Tengah yang peluang kedua kelompoknya hampir sama.
+# - Pada peta, kesalahan terkumpul di Sumatera dan Kalimantan, sedangkan Pulau Jawa seluruhnya tepat dan kawasan timur hanya keliru di Papua serta Papua Barat Daya.
 # - Sumatera Utara dan Lampung terklasifikasi sebagai non-sentra karena produktivitas tenaga kerjanya rendah (480,371 dan 397,997 juta rupiah per pekerja) walaupun pangsa NTB-nya besar.
 
 # %% [markdown]

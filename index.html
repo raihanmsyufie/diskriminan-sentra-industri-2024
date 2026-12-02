@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Analisis Diskriminan Sentra Industri 2024</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root { --lebar: 220px; --bg: #f6f7f8; --garis: #d9dde1; --teks: #1f2328; --redup: #59636e; --aktif: #2c5877; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; font-family: "Figtree", sans-serif; color: var(--teks); }
+  body { display: flex; }
+  aside { width: var(--lebar); flex: 0 0 var(--lebar); height: 100%; overflow-y: auto; background: var(--bg);
+          border-right: 1px solid var(--garis); padding: 14px 12px 20px; font-size: 14px; transition: margin-left .25s; }
+  body.tutup aside { margin-left: calc(-1 * var(--lebar)); }
+  aside h1 { font-size: 15px; line-height: 1.3; margin: 2px 0 14px; }
+  aside h2 { font-size: 12px; letter-spacing: .04em; text-transform: uppercase; color: var(--redup); margin: 16px 0 6px; font-weight: 600; }
+  aside a, aside button.nb { display: block; width: 100%; text-align: left; padding: 5px 8px; border-radius: 6px; color: var(--teks);
+          text-decoration: none; background: none; border: 0; font: inherit; cursor: pointer; line-height: 1.35; }
+  aside a:hover, aside button.nb:hover { background: #e9ecef; }
+  aside button.nb.aktif { background: var(--aktif); color: #fff; }
+  #isi a { font-size: 13px; padding: 3px 8px; color: var(--redup); }
+  #isi a.sub { padding-left: 20px; }
+  main { flex: 1; height: 100%; position: relative; min-width: 0; }
+  iframe { width: 100%; height: 100%; border: 0; display: block; }
+  #tombol { position: absolute; top: 10px; left: 10px; z-index: 2; width: 32px; height: 32px; border-radius: 6px;
+            border: 1px solid var(--garis); background: #fff; cursor: pointer; font-size: 16px; line-height: 1; }
+  @media (max-width: 760px) {
+    body { flex-direction: column; }
+    aside { width: 100%; flex: 0 0 auto; height: auto; max-height: 45vh; border-right: 0; border-bottom: 1px solid var(--garis); }
+    body.tutup aside { margin-left: 0; display: none; }
+    main { flex: 1; height: auto; }
+  }
+</style>
+</head>
+<body>
+<aside>
+  <h1>Analisis Diskriminan Sentra Industri Manufaktur Provinsi 2024</h1>
+  <h2>Notebook</h2>
+  <div id="daftar"></div>
+  <h2>Isi</h2>
+  <nav id="isi"></nav>
+  <h2>Unduh</h2>
+  <a href="analisis_diskriminan_m5.ipynb" download>Notebook Python (.ipynb)</a>
+  <a href="analisis_diskriminan_m5.py" download>Script Python (.py)</a>
+  <a href="data_ibs_2024.csv" download>Data (.csv)</a>
+  <a href="https://github.com/raihanmsyufie/diskriminan-sentra-industri-2024">Repositori GitHub</a>
+</aside>
+<main>
+  <button id="tombol" title="Sembunyikan atau tampilkan panel">☰</button>
+  <iframe id="bingkai" title="Notebook"></iframe>
+</main>
+<script>
+  // Tambah notebook lain cukup dengan menambah baris di daftar ini
+  const NOTEBOOK = [
+    { nama: "Python (Jupyter)", file: "analisis_diskriminan_m5.html" }
+  ];
+  const daftar = document.getElementById("daftar"), isi = document.getElementById("isi"), bingkai = document.getElementById("bingkai");
+
+  function buka(i) {
+    bingkai.src = NOTEBOOK[i].file;
+    document.querySelectorAll("button.nb").forEach((b, j) => b.classList.toggle("aktif", i === j));
+    try { localStorage.setItem("nb", i); } catch (e) {}
+  }
+  NOTEBOOK.forEach((n, i) => {
+    const b = document.createElement("button");
+    b.className = "nb"; b.textContent = n.nama; b.onclick = () => buka(i);
+    daftar.appendChild(b);
+  });
+
+  // Daftar isi diambil dari judul bagian di notebook yang sedang dibuka
+  bingkai.addEventListener("load", () => {
+    isi.innerHTML = "";
+    let dok;
+    try { dok = bingkai.contentDocument; } catch (e) { return; }
+    if (!dok) return;
+    dok.querySelectorAll("h2, h3").forEach((h, k) => {
+      if (!h.id) h.id = "bagian-" + k;
+      const a = document.createElement("a");
+      a.textContent = h.textContent.replace("¶", "").trim();
+      a.href = "#"; if (h.tagName === "H3") a.className = "sub";
+      a.onclick = e => { e.preventDefault(); h.scrollIntoView({ behavior: "smooth" }); };
+      isi.appendChild(a);
+    });
+  });
+
+  document.getElementById("tombol").onclick = () => document.body.classList.toggle("tutup");
+  if (window.innerWidth < 760) document.body.classList.add("tutup");
+  let awal = 0;
+  try { awal = Math.min(+localStorage.getItem("nb") || 0, NOTEBOOK.length - 1); } catch (e) {}
+  buka(awal);
+</script>
+</body>
+</html>

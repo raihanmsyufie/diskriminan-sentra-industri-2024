@@ -76,7 +76,7 @@ for nama, df in data.items():
 # %% [markdown]
 # ### 1.1 Variabel Penelitian
 #
-# - Kelompok (Y) dibentuk dari pangsa NTB IBS provinsi terhadap total nasional. Provinsi diurutkan dari pangsa terbesar, lalu dibagi tiga kelompok berukuran hampir sama: 13 teratas sentra industri utama, 12 berikutnya sentra industri penyangga, dan 13 sisanya non-sentra.
+# - Kelompok (Y) dibentuk dari pangsa NTB IBS provinsi terhadap total nasional. Provinsi diurutkan dari pangsa terbesar, lalu dibagi tiga kelompok berukuran hampir sama, yaitu 13 teratas sentra industri utama, 12 berikutnya sentra industri penyangga, dan 13 sisanya non-sentra.
 # - Empat prediktor menggambarkan karakter tenaga kerja, bukan ukuran industri, sehingga tidak tumpang tindih dengan dasar pembentukan kelompok.
 # - $X_1$ produktivitas tenaga kerja = NTB / tenaga kerja (juta rupiah per pekerja).
 # - $X_2$ upah per pekerja dalam skala ln, yaitu ln(pengeluaran untuk pekerja / tenaga kerja), karena sebaran upah per pekerja menjulur ke kanan.
@@ -307,7 +307,7 @@ display(uji_fungsi.style.format(precision=3).hide(axis="index"))
 # %% [markdown]
 # ### 2.6 Kontribusi Variabel Prediktor
 #
-# - Koefisien terstandar menunjukkan bobot relatif tiap variabel dalam fungsi, sedangkan matriks struktur menunjukkan korelasi tiap variabel dengan skor fungsi (pooled within-groups).
+# - Koefisien terstandardisasi menunjukkan bobot relatif tiap variabel dalam fungsi, sedangkan matriks struktur menunjukkan korelasi tiap variabel dengan skor fungsi (pooled within-groups).
 
 # %%
 koef = vektor * np.sqrt(n - g)
@@ -317,12 +317,12 @@ for j in range(g - 1):  # arah tanda diatur supaya centroid sentra utama bernila
 sd_dalam = np.sqrt(np.diag(S_pooled))
 koef_std = pd.DataFrame(koef * sd_dalam[:, None], index=[label[v] for v in prediktor], columns=["Fungsi 1", "Fungsi 2"])
 struktur = pd.DataFrame((S_pooled @ koef) / sd_dalam[:, None], index=koef_std.index, columns=["Fungsi 1", "Fungsi 2"])
-display(koef_std.style.set_caption("Koefisien fungsi diskriminan kanonik terstandar").format(precision=3))
+display(koef_std.style.set_caption("Koefisien fungsi diskriminan kanonik terstandardisasi").format(precision=3))
 display(struktur.reindex(struktur["Fungsi 1"].abs().sort_values(ascending=False).index)
         .style.set_caption("Matriks struktur").format(precision=3))
 
 # %% [markdown]
-# - Pada fungsi 1, koefisien terstandar terbesar dimiliki proporsi pekerja perempuan (1,514) dan produktivitas (1,494), disusul upah per pekerja (0,685). Pekerja produksi hampir tidak berperan (0,023).
+# - Pada fungsi 1, koefisien terstandardisasi terbesar dimiliki proporsi pekerja perempuan (1,514) dan produktivitas (1,494), disusul upah per pekerja (0,685). Pekerja produksi hampir tidak berperan (0,023).
 # - Matriks struktur menempatkan produktivitas sebagai variabel yang paling erat dengan fungsi 1 (0,463), sedangkan korelasi pekerja perempuan dengan fungsi 1 hanya 0,084.
 # - Perbedaan ini terjadi karena proporsi pekerja perempuan berkorelasi negatif dengan produktivitas (−0,625). Pada tingkat produktivitas yang sama, provinsi dengan porsi pekerja perempuan lebih besar cenderung berada di sentra utama, sejalan dengan industri padat karya di sentra Jawa.
 # - Fungsi 2 terutama dibentuk oleh pekerja produksi (0,840) dan upah per pekerja (0,620).
@@ -334,14 +334,14 @@ display(struktur.reindex(struktur["Fungsi 1"].abs().sort_values(ascending=False)
 konstanta = -rata_total @ koef
 fungsi = pd.DataFrame(np.vstack([koef, konstanta]), index=[label[v] for v in prediktor] + ["Konstanta"],
                       columns=["Fungsi 1", "Fungsi 2"])
-display(fungsi.style.set_caption("Koefisien fungsi diskriminan kanonik tidak terstandar").format(precision=5))
+display(fungsi.style.set_caption("Koefisien fungsi diskriminan kanonik tidak terstandardisasi").format(precision=5))
 for j in range(g - 1):
     suku = " ".join(f"{'+' if b >= 0 else '−'} {abs(b):.5f} X{i + 1}" for i, b in enumerate(koef[:, j]))
     print(f"D{j + 1} = {konstanta[j]:.5f} {suku}")
 
 # %% [markdown]
 # - Skor tiap provinsi diperoleh dengan memasukkan nilai $X_1$ sampai $X_4$ ke persamaan di atas, dengan $X_2$ dalam skala ln.
-# - Skor fungsi bersifat baku: rata-rata seluruh provinsi 0 dan simpangan baku dalam kelompok 1. Skor $D_1$ makin tinggi berarti karakter tenaga kerja provinsi makin mirip sentra industri utama.
+# - Skor fungsi sudah terstandardisasi, yaitu rata-rata seluruh provinsi 0 dan simpangan baku dalam kelompok 1. Skor $D_1$ makin tinggi berarti karakter tenaga kerja provinsi makin mirip sentra industri utama.
 
 # %% [markdown]
 # ### 2.8 Centroid Kelompok
@@ -420,6 +420,6 @@ display(salah.style.set_caption("Provinsi yang salah terklasifikasi pada data as
 # ## 3. Kesimpulan
 #
 # - Karakter tenaga kerja IBS dapat membedakan sentra industri utama, penyangga, dan non-sentra secara signifikan ($\Lambda$ = 0,388, p-value < 0,001), dengan seluruh asumsi analisis diskriminan terpenuhi.
-# - Fungsi 1 memegang 88,194% pemisahan dan berperan sebagai sumbu sentra industri. Produktivitas tenaga kerja menjadi variabel yang paling erat dengan fungsi tersebut, dan proporsi pekerja perempuan memperkuat pemisahan setelah produktivitas diperhitungkan.
+# - Fungsi 1 memegang 88,194% pemisahan dan berperan sebagai sumbu sentra industri. Produktivitas tenaga kerja menjadi variabel yang paling erat dengan fungsi tersebut, sedangkan proporsi pekerja perempuan ikut memperkuat pemisahan antarprovinsi yang produktivitasnya setara.
 # - Fungsi diskriminan mengklasifikasikan tepat 68,421% provinsi pada data asli dan 65,789% pada validasi silang *leave-one-out*.
 # - Sentra penyangga paling sulit dikenali karena karakter tenaga kerjanya berada di antara sentra utama dan non-sentra.

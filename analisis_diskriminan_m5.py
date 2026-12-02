@@ -174,7 +174,7 @@ p_topi = (ibs["d2"] <= chi_tengah).mean()
 z_prop = (p_topi - 0.5) / np.sqrt(0.25 / n)
 kuantil = stats.chi2.ppf((np.arange(1, n + 1) - 0.5) / n, p)
 r_qq, p_qq = stats.pearsonr(np.sort(ibs["d2"]), kuantil)
-display(pd.DataFrame({"χ² (4; 0,5)": [chi_tengah], "Proporsi d² ≤ χ²": [p_topi], "z": [z_prop], "z tabel": [stats.norm.ppf(0.975)],
+display(pd.DataFrame({"χ² (4; 0,5)": [chi_tengah], "Proporsi d² ≤ χ²": [p_topi], "z": [z_prop], "z tabel": [stats.norm.ppf(0.975)], "p-value z": [2 * stats.norm.sf(abs(z_prop))],
                       "Korelasi Q-Q": [r_qq], "p-value korelasi": [p_qq]}).style.format(precision=3).hide(axis="index"))
 
 fig, ax = plt.subplots(figsize=(4.6, 3.6))
@@ -186,7 +186,7 @@ fig.tight_layout()
 plt.show()
 
 # %% [markdown]
-# - Proporsi 0,447 menghasilkan $|z|$ = 0,649 < 1,960, keputusannya **gagal tolak $H_0$**, data berdistribusi normal multivariat.
+# - Proporsi 0,447 menghasilkan $|z|$ = 0,649 < 1,960 (p-value 0,516), keputusannya **gagal tolak $H_0$**, data berdistribusi normal multivariat.
 # - Titik pada plot Q-Q mengikuti garis diagonal dengan korelasi 0,977 yang signifikan, sehingga mendukung keputusan tersebut.
 #
 # #### 2.2.3 Dependensi Antarvariabel (Bartlett)
@@ -229,11 +229,11 @@ db1 = p * (p + 1) * (g - 1) / 2
 db2 = (db1 + 2) / abs(c2 - c1**2)
 F_box = M * (1 - c1 - db1 / db2) / db1
 p_box = stats.f.sf(F_box, db1, db2)
-display(pd.DataFrame({"Box's M": [M], "F": [F_box], "db1": [db1], "db2": [db2], "p-value": [p_box]}).style.format(precision=3).hide(axis="index"))
+display(pd.DataFrame({"Box's M": [M], "F": [F_box], "db1": [db1], "db2": [db2], "F tabel": [stats.f.ppf(0.95, db1, db2)], "p-value": [p_box]}).style.format(precision=3).hide(axis="index"))
 
 # %% [markdown]
 # - Log determinan ketiga kelompok berdekatan dengan log determinan gabungan.
-# - Box's M = 24,725 dengan F = 1,028 dan p-value 0,424 > 0,05, keputusannya **gagal tolak $H_0$**, matriks varians kovarians ketiga kelompok homogen sehingga fungsi diskriminan linear layak dipakai.
+# - Box's M = 24,725 dengan F = 1,028 < 1,573 dan p-value 0,424 > 0,05, keputusannya **gagal tolak $H_0$**, matriks varians kovarians ketiga kelompok homogen sehingga fungsi diskriminan linear layak dipakai.
 
 # %% [markdown]
 # ### 2.3 Pengujian Perbedaan Rata-Rata Antarkelompok (Wilks' Lambda)
